@@ -30,11 +30,20 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# env files
+.env
+.env.local
+.env.*.local
+!.env.example
 
 # vercel
 .vercel
+
+# cursor / local AI docs (not for production repo)
+chadwallet-cursor-docs/
+.cursor/
+AGENTS.md
+CLAUDE.md
 
 # typescript
 *.tsbuildinfo
