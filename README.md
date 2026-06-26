@@ -2,7 +2,7 @@
 
 Polished Solana meme-token landing page and trading dashboard for the ChadWallet challenge. Built with Next.js App Router, TypeScript, and Tailwind CSS.
 
-**Live demo:** _Add your Vercel URL after deploy_
+**Live demo:** https://chadwallet-web-kappa.vercel.app/
 
 ## Features
 
@@ -87,21 +87,6 @@ Open [http://localhost:3000](http://localhost:3000).
 npm run build   # verify locally before deploy
 npm run lint
 ```
-
-## Push to GitHub
-
-This repo excludes local Cursor docs and AI config files (see `.gitignore`).
-
-```bash
-git init
-git add .
-git commit -m "ChadWallet Web — landing, trading, Jupiter swaps"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/chadwallet-web.git
-git push -u origin main
-```
-
-Replace `YOUR_USERNAME` with your GitHub username. Do **not** commit `.env.local`.
 
 ## Known limitations
 
