@@ -16,7 +16,7 @@ export function TrendingGrid({ tokens, isLive = false }: TrendingGridProps) {
             <div className="mb-3 flex flex-wrap items-center gap-3">
               <div className="inline-flex items-center gap-2 text-sm text-[#39ff14]">
                 <Flame className="h-4 w-4" />
-                Live market heat
+                never miss out again
               </div>
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
@@ -29,20 +29,28 @@ export function TrendingGrid({ tokens, isLive = false }: TrendingGridProps) {
                 {isLive ? "BirdEye live" : "Mock fallback"}
               </span>
             </div>
-            <h2 className="text-3xl font-bold text-white sm:text-4xl">
-              Trending on Solana
+            <h2 className="fomo-display text-3xl font-bold text-white sm:text-4xl">
+              Trending tokens
             </h2>
             <p className="mt-2 max-w-xl text-zinc-400">
               {isLive
-                ? "Real-time trending tokens powered by BirdEye. Tap any card to trade."
+                ? "Real-time market momentum powered by BirdEye. Tap any token to start trading."
                 : "Showing mock tokens — add BIRDEYE_API_KEY to .env.local for live data."}
             </p>
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {tokens.map((token) => (
-            <TokenCard key={token.address} token={token} />
+        <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:hidden">
+          {tokens.map((token, index) => (
+            <div key={token.address} className="w-[85%] shrink-0 snap-start">
+              <TokenCard token={token} index={index} />
+            </div>
+          ))}
+        </div>
+
+        <div className="hidden gap-4 sm:grid sm:grid-cols-2 xl:grid-cols-3">
+          {tokens.map((token, index) => (
+            <TokenCard key={token.address} token={token} index={index} />
           ))}
         </div>
       </div>

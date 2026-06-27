@@ -35,6 +35,7 @@ type SwapPanelProps = {
 type SwapMode = "buy" | "sell";
 
 const SLIPPAGE_PRESETS = [0.5, 1, 2] as const;
+const QUICK_BUY_AMOUNTS = ["0.01", "0.05", "0.1"] as const;
 
 type SlippageMode = (typeof SLIPPAGE_PRESETS)[number] | "custom";
 
@@ -306,13 +307,21 @@ export function SwapPanel({
     }
   };
 
+  const handlePrimaryAction = async () => {
+    if (!quote) {
+      await loadQuote();
+      return;
+    }
+    await handleExecuteSwap();
+  };
+
   const routeSummary =
     quote?.summary.routeLabels.join(" → ") || "Route pending";
 
   const isSwapping = swapStatus === "signing" || swapStatus === "sending";
 
   return (
-    <div className="space-y-4">
+    <div id="swap-panel" className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">
           Buy / Sell
@@ -336,7 +345,7 @@ export function SwapPanel({
         </div>
       </div>
 
-      <p className="rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2 text-[11px] leading-relaxed text-amber-200/90">
+      <p className="text-[11px] leading-relaxed text-zinc-500">
         Real Solana mainnet swap — uses your wallet&apos;s SOL. Success only
         when a Solscan link appears below.
       </p>
@@ -362,6 +371,27 @@ export function SwapPanel({
             </span>
           </div>
         </label>
+
+        {mode === "buy" && (
+          <div className="flex flex-wrap gap-2">
+            {QUICK_BUY_AMOUNTS.map((quickAmount) => (
+              <button
+                key={quickAmount}
+                type="button"
+                className={cn(
+                  "rounded-full border px-3 py-1 text-xs transition",
+                  amount === quickAmount
+                    ? "border-[#39ff14]/60 bg-[#39ff14]/10 text-[#39ff14]"
+                    : "border-white/10 text-zinc-400 hover:text-white",
+                )}
+                onClick={() => setAmount(quickAmount)}
+                disabled={!authenticated || isSwapping}
+              >
+                {quickAmount} SOL
+              </button>
+            ))}
+          </div>
+        )}
 
         {isHighTestAmount && (
           <p className="text-xs text-amber-300">
@@ -403,82 +433,89 @@ export function SwapPanel({
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-2 text-xs">
-          <div className="rounded-lg border border-white/5 bg-zinc-900/50 px-3 py-2">
-            <p className="text-zinc-500">Price impact</p>
-            <p
-              className={cn(
-                "mt-1 font-medium",
-                (quote?.summary.priceImpactPct ?? 0) > 1
-                  ? "text-red-400"
-                  : "text-[#39ff14]",
-              )}
-            >
-              {quote ? formatPercent(quote.summary.priceImpactPct, 2) : "—"}
-            </p>
-          </div>
-          <div className="rounded-lg border border-white/5 bg-zinc-900/50 px-3 py-2">
-            <p className="text-zinc-500">Route</p>
-            <p
-              className="mt-1 truncate font-medium text-zinc-300"
-              title={routeSummary}
-            >
-              {quote ? routeSummary : "—"}
-            </p>
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <p className="text-xs uppercase tracking-wide text-zinc-500">
-            Slippage
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {SLIPPAGE_PRESETS.map((value) => (
-              <button
-                key={value}
-                type="button"
-                disabled={isSwapping}
-                className={cn(
-                  "rounded-full border px-3 py-1 text-xs transition",
-                  slippageMode === value
-                    ? "border-[#39ff14]/50 bg-[#39ff14]/10 text-[#39ff14]"
-                    : "border-white/10 text-zinc-400 hover:text-white",
-                )}
-                onClick={() => setSlippageMode(value)}
-              >
-                {value}%
-              </button>
-            ))}
-            <button
-              type="button"
-              disabled={isSwapping}
-              className={cn(
-                "rounded-full border px-3 py-1 text-xs transition",
-                slippageMode === "custom"
-                  ? "border-[#39ff14]/50 bg-[#39ff14]/10 text-[#39ff14]"
-                  : "border-white/10 text-zinc-400 hover:text-white",
-              )}
-              onClick={() => setSlippageMode("custom")}
-            >
-              Custom
-            </button>
-          </div>
-          {slippageMode === "custom" && (
-            <div className="flex items-center gap-2">
-              <input
-                type="number"
-                min="0.01"
-                max="50"
-                step="0.01"
-                value={customSlippage}
-                onChange={(event) => setCustomSlippage(event.target.value)}
-                disabled={isSwapping}
-                className="w-full rounded-xl border border-white/10 bg-zinc-900/80 px-3 py-2 text-sm text-white outline-none"
-              />
-              <span className="text-sm text-zinc-500">%</span>
+        <details className="rounded-lg border border-white/10 bg-zinc-900/40 px-3 py-2">
+          <summary className="cursor-pointer text-xs uppercase tracking-wide text-zinc-400">
+            Advanced
+          </summary>
+          <div className="mt-3 space-y-3">
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              <div className="rounded-lg border border-white/5 bg-zinc-900/50 px-3 py-2">
+                <p className="text-zinc-500">Price impact</p>
+                <p
+                  className={cn(
+                    "mt-1 font-medium",
+                    (quote?.summary.priceImpactPct ?? 0) > 1
+                      ? "text-red-400"
+                      : "text-[#39ff14]",
+                  )}
+                >
+                  {quote ? formatPercent(quote.summary.priceImpactPct, 2) : "—"}
+                </p>
+              </div>
+              <div className="rounded-lg border border-white/5 bg-zinc-900/50 px-3 py-2">
+                <p className="text-zinc-500">Route</p>
+                <p
+                  className="mt-1 truncate font-medium text-zinc-300"
+                  title={routeSummary}
+                >
+                  {quote ? routeSummary : "—"}
+                </p>
+              </div>
             </div>
-          )}
-        </div>
+
+            <div className="space-y-2">
+              <p className="text-xs uppercase tracking-wide text-zinc-500">
+                Slippage
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {SLIPPAGE_PRESETS.map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    disabled={isSwapping}
+                    className={cn(
+                      "rounded-full border px-3 py-1 text-xs transition",
+                      slippageMode === value
+                        ? "border-[#39ff14]/50 bg-[#39ff14]/10 text-[#39ff14]"
+                        : "border-white/10 text-zinc-400 hover:text-white",
+                    )}
+                    onClick={() => setSlippageMode(value)}
+                  >
+                    {value}%
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  disabled={isSwapping}
+                  className={cn(
+                    "rounded-full border px-3 py-1 text-xs transition",
+                    slippageMode === "custom"
+                      ? "border-[#39ff14]/50 bg-[#39ff14]/10 text-[#39ff14]"
+                      : "border-white/10 text-zinc-400 hover:text-white",
+                  )}
+                  onClick={() => setSlippageMode("custom")}
+                >
+                  Custom
+                </button>
+              </div>
+              {slippageMode === "custom" && (
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min="0.01"
+                    max="50"
+                    step="0.01"
+                    value={customSlippage}
+                    onChange={(event) => setCustomSlippage(event.target.value)}
+                    disabled={isSwapping}
+                    className="w-full rounded-xl border border-white/10 bg-zinc-900/80 px-3 py-2 text-sm text-white outline-none"
+                  />
+                  <span className="text-sm text-zinc-500">%</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </details>
 
         <div className="flex items-center justify-between gap-2 text-[11px] text-zinc-500">
           <span>
@@ -488,51 +525,39 @@ export function SwapPanel({
           </span>
           <button
             type="button"
-            className="inline-flex items-center gap-1 text-zinc-400 transition hover:text-white disabled:opacity-40"
+            className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-white/10 text-zinc-400 transition hover:text-white disabled:opacity-40"
             disabled={!canQuote || isLoading || isSwapping}
             onClick={() => void loadQuote()}
+            aria-label="Refresh quote"
           >
             <RefreshCw className={cn("h-3 w-3", isLoading && "animate-spin")} />
-            Refresh
           </button>
         </div>
-
-        <Button
-          type="button"
-          variant="secondary"
-          className="w-full"
-          disabled={!canQuote || isLoading || isSwapping}
-          onClick={() => void loadQuote()}
-        >
-          {!authenticated
-            ? "Sign in to trade"
-            : isLoading
-              ? "Fetching quote…"
-              : quote
-                ? "Quote ready"
-                : "Get quote"}
-        </Button>
 
         <Button
           type="button"
           className="w-full"
           disabled={
             !authenticated ||
-            !quote ||
             !wallet ||
+            !canQuote ||
             isLoading ||
             isSwapping ||
             swapStatus === "success"
           }
-          onClick={() => void handleExecuteSwap()}
+          onClick={() => void handlePrimaryAction()}
         >
-          {swapStatus === "signing"
+          {!quote
+            ? "Get quote"
+            : swapStatus === "signing"
             ? "Confirm in wallet…"
             : swapStatus === "sending"
               ? "Sending transaction…"
               : swapStatus === "success"
                 ? "Swap complete"
-                : "Confirm swap"}
+                : mode === "buy"
+                  ? `Buy ${tokenSymbol}`
+                  : `Sell ${tokenSymbol}`}
         </Button>
 
         {swapStatus === "success" && txSignature && (

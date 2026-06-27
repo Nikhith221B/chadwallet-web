@@ -24,6 +24,12 @@ export function LandingHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <a
+            href="#trending"
+            className="hidden rounded-full bg-[#39ff14] px-3 py-1.5 text-xs font-semibold text-black transition hover:bg-[#2ee010] sm:inline-flex"
+          >
+            Start trading
+          </a>
           <LandingMobileNav />
           <AuthButton compact />
         </div>

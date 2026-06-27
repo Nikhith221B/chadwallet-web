@@ -3,9 +3,9 @@ import { APP_LINKS } from "@/lib/constants";
 
 export function Footer() {
   return (
-    <footer className="border-t border-white/10 px-4 py-10 sm:px-6 sm:py-12">
-      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 text-sm text-zinc-500 sm:flex-row">
-        <p>© {new Date().getFullYear()} ChadWallet. Built for Solana degens.</p>
+    <footer className="border-t border-white/10 bg-black/30 px-4 py-8 sm:px-6">
+      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 text-xs text-zinc-500 sm:flex-row sm:text-sm">
+        <p>© {new Date().getFullYear()} ChadWallet</p>
         <div className="flex flex-wrap items-center justify-center gap-5">
           <Link href="/" className="transition hover:text-white">
             Home
@@ -24,7 +24,7 @@ export function Footer() {
             rel="noopener noreferrer"
             className="transition hover:text-white"
           >
-            X / Twitter
+            X
           </a>
           <a href="#trending" className="transition hover:text-white">
             Trending

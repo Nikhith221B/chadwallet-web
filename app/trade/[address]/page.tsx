@@ -4,14 +4,15 @@ import { fetchTokenDetail, fetchTrendingTokens } from "@/lib/birdeye";
 import { SITE_NAME } from "@/lib/site";
 import { TradingRightPanel } from "@/components/trading/TradingRightPanel";
 import { RecentTokenRecorder } from "@/components/trading/RecentTokenRecorder";
-import { HoldersList } from "@/components/trading/HoldersList";
-import { LiveTrades } from "@/components/trading/LiveTrades";
+import { MarketActivityTabs } from "@/components/trading/MarketActivityTabs";
 import { TokenChart } from "@/components/trading/TokenChart";
 import { TokenHeader } from "@/components/trading/TokenHeader";
 import { TradingLayout } from "@/components/trading/TradingLayout";
 import { TradingPageHeader } from "@/components/trading/TradingPageHeader";
 import { TrendingTokens } from "@/components/trading/TrendingTokens";
+import { TokenSocialStrip } from "@/components/trading/TokenSocialStrip";
 import { WatchlistToggle } from "@/components/trading/WatchlistToggle";
+import { MobileBuyBar } from "@/components/trading/MobileBuyBar";
 
 type TradePageProps = {
   params: Promise<{ address: string }>;
@@ -84,10 +85,12 @@ export default async function TradePage({ params }: TradePageProps) {
       />
       <TradingLayout
         sidebar={
-          <TrendingTokens tokens={trendingTokens} selectedAddress={decoded} />
+          <div className="fomo-card p-3">
+            <TrendingTokens tokens={trendingTokens} selectedAddress={decoded} />
+          </div>
         }
         header={
-          <div className="rounded-2xl border border-white/10 bg-zinc-900/50 p-4">
+          <div className="fomo-card p-3 sm:p-4">
             <div className="flex items-start justify-between gap-4">
               <TokenHeader token={token} />
               <WatchlistToggle
@@ -97,31 +100,29 @@ export default async function TradePage({ params }: TradePageProps) {
                 tokenLogoUri={token.logoURI}
               />
             </div>
+            <div className="mt-3">
+              <TokenSocialStrip />
+            </div>
           </div>
         }
         chart={
-          <div className="rounded-2xl border border-white/10 bg-zinc-900/50 p-4">
+          <div className="fomo-card p-3 sm:p-4">
             <TokenChart tokenAddress={token.address} />
           </div>
         }
-        trades={
-          <div className="rounded-2xl border border-white/10 bg-zinc-900/50 p-4">
-            <LiveTrades tokenAddress={token.address} />
-          </div>
-        }
-        holders={
-          <div className="rounded-2xl border border-white/10 bg-zinc-900/50 p-4">
-            <HoldersList tokenAddress={token.address} />
-          </div>
-        }
+        trades={<MarketActivityTabs tokenAddress={token.address} />}
+        holders={null}
         panel={
-          <TradingRightPanel
-            tokenAddress={token.address}
-            tokenSymbol={token.symbol}
-            tokenPrice={token.price}
-          />
+          <div className="fomo-card p-3 sm:p-4">
+            <TradingRightPanel
+              tokenAddress={token.address}
+              tokenSymbol={token.symbol}
+              tokenPrice={token.price}
+            />
+          </div>
         }
       />
+      <MobileBuyBar symbol={token.symbol} />
     </>
   );
 }

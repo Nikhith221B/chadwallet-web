@@ -122,8 +122,10 @@ export function TokenChart({ tokenAddress }: TokenChartProps) {
               variant="ghost"
               type="button"
               className={cn(
-                "px-2 py-1 text-xs uppercase",
-                chartInterval === value && "bg-white/10 text-white",
+                "rounded-full px-3 py-1 text-xs uppercase",
+                chartInterval === value
+                  ? "bg-[#39ff14] text-black"
+                  : "border border-white/10 text-zinc-400",
               )}
               onClick={() => setChartInterval(value)}
             >
@@ -139,18 +141,16 @@ export function TokenChart({ tokenAddress }: TokenChartProps) {
         empty={!loading && !error && chartData.length === 0}
         emptyMessage="No chart data for this token."
         loadingMessage="Loading chart…"
-        className="h-72"
+        className="h-80 lg:h-96"
       >
         <div className="rounded-xl border border-white/10 bg-black/20 p-3">
-          {latestPrice != null && (
-            <p className="mb-3 text-sm text-zinc-400">
-              Latest{" "}
-              <span className="font-medium text-white">
-                {formatCompactUsd(latestPrice)}
-              </span>
-            </p>
-          )}
-          <div className="h-64 w-full">
+          <div className="mb-3 flex items-center justify-between text-sm text-zinc-400">
+            <p>Price action</p>
+            {latestPrice != null ? (
+              <p className="font-medium text-white">{formatCompactUsd(latestPrice)}</p>
+            ) : null}
+          </div>
+          <div className="h-72 w-full lg:h-80">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={chartData}>
                 <defs>

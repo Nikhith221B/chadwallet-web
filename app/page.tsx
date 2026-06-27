@@ -3,9 +3,10 @@ import { LandingHeader } from "@/components/landing/LandingHeader";
 import { TokenTicker } from "@/components/landing/TokenTicker";
 import { Hero } from "@/components/landing/Hero";
 import { TrendingGrid } from "@/components/landing/TrendingGrid";
-import { AppShowcase } from "@/components/landing/AppShowcase";
 import { DownloadButtons } from "@/components/landing/DownloadButtons";
 import { Footer } from "@/components/landing/Footer";
+import { FomoFeatureSections } from "@/components/landing/FomoFeatureSections";
+import { TradeAnywhereSection } from "@/components/landing/TradeAnywhereSection";
 
 export const revalidate = 60;
 
@@ -20,15 +21,23 @@ export default async function Home() {
       <main>
         <Hero />
         <TrendingGrid tokens={tokens} isLive={isLive} />
-        <AppShowcase />
-        <section className="px-6 pb-20 pt-4">
+        <FomoFeatureSections />
+        <TradeAnywhereSection />
+        <section id="download" className="px-6 pb-20 pt-6">
           <div className="mx-auto max-w-7xl text-center">
-            <h2 className="mb-3 text-2xl font-bold text-white">
-              Take ChadWallet everywhere
+            <p className="fomo-label mb-3 text-[#39ff14]">a trading app for the rest of us</p>
+            <h2 className="mb-3 text-3xl font-bold text-white sm:text-4xl">
+              Join the next wave of ChadWallet traders
             </h2>
             <p className="mb-8 text-zinc-400">
-              Same speed. Same vibes. In your pocket.
+              Start trading on web and keep your mobile flow in sync.
             </p>
+            <a
+              href="#trending"
+              className="mb-5 inline-flex rounded-full border border-[#39ff14]/50 px-6 py-2 text-sm font-semibold text-[#39ff14] transition hover:bg-[#39ff14]/10"
+            >
+              Start trading
+            </a>
             <DownloadButtons />
           </div>
         </section>

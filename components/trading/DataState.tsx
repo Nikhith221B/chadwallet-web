@@ -91,7 +91,7 @@ export function SectionCard({
     <section className={cn("space-y-3", className)}>
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">
+          <h2 className="text-xs font-medium tracking-wide text-zinc-500">
             {title}
           </h2>
           {badge}
